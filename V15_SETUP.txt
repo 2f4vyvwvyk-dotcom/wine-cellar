@@ -1,0 +1,32 @@
+ANDERS & LOUIS WINE CELLAR - VERSION 15 (TEST BUILD)
+
+Version 15 combines the visual mobile interface with the Supabase database that Anders and Louis have already tested.
+
+SAFE INSTALLATION
+1. Keep index.html, sw.js and family.html unchanged. They remain your existing working versions.
+2. Upload ONLY v15.html to the ROOT of your existing GitHub wine-cellar repository.
+3. In Supabase > Authentication > URL Configuration > Redirect URLs, add the exact URL:
+   https://2f4vyvwvyk-dotcom.github.io/wine-cellar/v15.html
+   Check your actual Pages address carefully before adding it.
+4. Open that URL in Safari. Sign in using your existing approved email and the Supabase login email.
+5. Verify the existing shared Piper-Heidsieck appears. Try a personal rating, a photo and a drinking window.
+6. Ask Louis to check the same wine on his phone. Do not replace the old Home Screen shortcut until testing is complete.
+
+WHAT'S INCLUDED
+- Home dashboard, visual wine cards, search and filters, storage overview.
+- Shared Supabase inventory, quantities, photo uploads, prices in DKK.
+- Personal ratings (1-10) and tasting notes.
+- Optimal drinking window fields and ready-to-drink overview.
+- Shared login and full edit/delete access for Anders and Louis.
+
+NOT YET INCLUDED
+- AI label identification, automated retailer valuation, full migration of older iPhone inventory/photos.
+- Automatically generated drinking recommendations; dates are manually entered.
+- Background real-time push updates; use Refresh or reopen to see the latest changes.
+
+SAFETY
+- Export your old collection CSV and save old bottle photos before any changes.
+- This test page accesses the SAME Supabase records as family.html. Edits and deletions are real.
+- Do not share service_role or secret API keys; only a publishable browser key is included.
+- Photos above 5 MB are rejected; resize them before uploading.
+- JS syntax has been checked, but live iPhone/Supabase behavior has NOT been verified.
