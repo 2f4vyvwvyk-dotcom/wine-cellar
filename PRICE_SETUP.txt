@@ -1,0 +1,18 @@
+WINE CELLAR VERSION 9 - WEEKLY PRICE MONITORING
+
+1. Back up your inventory with Export CSV inside the app.
+2. Replace index.html and sw.js in your existing GitHub wine-cellar repository.
+3. Upload price_collector.py and price-watchlist.csv to the repository root.
+4. Upload weekly-prices.yml to .github/workflows/weekly-prices.yml (preserve the folder path).
+5. In the app, record the exact retailer product page for each wine you want monitored. Danish retailers first; other Europe second. Use the Export price watchlist button. Review the CSV and upload it as price-watchlist.csv in the repository root.
+6. In GitHub Actions, open Weekly wine price checks and choose Run workflow to test. A successful run creates prices.json in the repository root. The scheduled workflow is set to Mondays at 07:17 UTC.
+7. Reopen the app. It reads prices.json automatically, or tap Check published prices.
+
+LIMITATIONS
+- This is NOT automatic discovery of arbitrary wines on the web. It monitors exact retailer product links supplied by you.
+- The script reads publicly exposed JSON-LD price metadata; retailers without it, blocked access, or changed pages are skipped.
+- Matching is a conservative text check, not proof of an exact product variant. Review updates, particularly size and vintage.
+- Never put your private inventory or photographs into the public repository. The price-watchlist.csv itself is PUBLIC and reveals the wine names and URLs you choose to monitor. Quantities, ratings and photographs stay local.
+- If no credible price is found, existing valuations are unchanged. European EUR prices use the ECB rate when accessible; the fallback is 7.4731 and should be checked.
+- Scheduled GitHub Actions may run late or be disabled by GitHub; check the Actions tab.
+- This package has been syntax-checked but not live-tested against retailer websites or GitHub deployment.
