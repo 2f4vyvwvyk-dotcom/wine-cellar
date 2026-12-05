@@ -1,0 +1,23 @@
+ANDERS & LOUIS WINE CELLAR - SHARED BETA
+
+This is a separate test page, family.html, connected to the existing Supabase project.
+It does not replace index.html or touch the old phone's local inventory.
+
+1. Before testing, export a CSV backup from the old app and separately save important bottle photos. No automatic migration has occurred.
+2. In your existing GitHub wine-cellar repository, upload ONLY family.html to the ROOT alongside index.html. Do not delete or replace any existing files.
+3. In Supabase: Authentication > URL Configuration > Redirect URLs, add the exact URL:
+   https://2f4vyvwvyk-dotcom.github.io/wine-cellar/family.html
+   If the live Pages URL differs, use the EXACT live URL with /family.html.
+4. Open https://2f4vyvwvyk-dotcom.github.io/wine-cellar/family.html in Safari.
+5. Enter ahybertzp@hotmail.com and tap Send sign-in email. Open the email in Safari. If the email supplies a numeric OTP, enter it in the form. The default Supabase email template may send a magic link instead; redirect configuration must be correct.
+6. Test with ONE NEW test wine. Then Louis can sign in with louisvaldemar@gmail.com on his own iPhone and verify the same record appears.
+7. The existing local wines, photos and ratings remain on the original device. Migration and personal ratings will be added after the shared login and storage test passes.
+
+SECURITY:
+- The publishable key is intended for public browser apps. Do not upload a secret/service_role key or database password.
+- The database SQL policies must already be in place. The browser's allowlist is not a security boundary; Supabase RLS is.
+- Supabase's default email sender has limits; repeated OTP requests may fail. Avoid repeated testing in a short time.
+- The login is not yet confirmed to work on your iPhone; this is a test build.
+- Supabase Storage photo upload currently supports files up to 5 MB. If a photo is larger, use a smaller image.
+- Changes to quantities from multiple phones are guarded by an expected-quantity check, but this is not a full transaction system.
+- This test page does not yet provide AI scanning, price automation, rating edits or automatic local migration.
