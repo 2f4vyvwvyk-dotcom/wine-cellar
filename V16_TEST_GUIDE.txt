@@ -1,0 +1,22 @@
+WINE CELLAR VERSION 16 - SEPARATE AI SCANNER TEST
+
+1. Upload ONLY v16-test.html to the ROOT of your existing GitHub wine-cellar repository. Do not replace index.html, family.html, v15.html or sw.js.
+2. In Supabase > Authentication > URL Configuration > Redirect URLs, add the exact URL of the uploaded test page, typically:
+   https://2f4vyvwvyk-dotcom.github.io/wine-cellar/v16-test.html
+   Use your actual working GitHub Pages hostname if different.
+3. Open that URL in Safari. Log in as Anders or Louis. The app may reuse your existing login session.
+4. Select a photograph of a wine label. Tap Identify Wine once. This uses one monthly scan, even if the AI request fails.
+5. Read the suggested producer, wine, vintage and drinking window. The page DOES NOT save or change any wine in Supabase.
+6. If scanning fails, send the error message shown on the page, NOT any API keys.
+
+PREREQUISITES
+- Supabase Edge Function wine-scanner deployed with the AI code and authenticated user access.
+- OPENAI_API_KEY stored in Supabase Secrets.
+- SQL claim_wine_scan() installed and 150-scan introductory quota configured.
+- OpenAI account has credits and automatic top-ups disabled.
+
+LIMITATIONS
+- This is a prototype. Browser JavaScript syntax was checked, but it has NOT been tested live on your iPhone or against the OpenAI API.
+- The scan count is NOT a monetary spending cap. Check OpenAI usage after the first few tests.
+- Photos are sent to OpenAI for analysis. Do not submit private images unrelated to wine labels.
+- No records, photos or ratings are saved by this test page.
