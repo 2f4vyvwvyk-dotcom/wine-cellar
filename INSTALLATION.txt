@@ -1,0 +1,28 @@
+WINE CELLAR 18.8 - SAMLET UDGAVE
+
+ÆNDRINGER
+- Færre navigationsknapper: ingen ekstra Hjem/Tilbage på vinsiden; fast menu nederst bevares.
+- Forsiden viser forskellige vine og flasker i alt for hver vintype. Kun beholdning over nul tæller.
+- Tryk på en vintype for at åbne Mine vine filtreret efter kategorien.
+- Flaskefotografier vises fortsat under Mine vine og på detaljesiden.
+- Find vin til maden er fjernet fra forsiden; funktionen ligger under Mad & vin.
+- Manuel Opdater-knap fjernet. Appen genindlæser ved åbning af Hjem, Mine vine, Søg og Mad & vin.
+- Ukendt drikkemodenhed vises neutralt. Kendte engelske standardbeskeder om drikkemodenhed vises på dansk.
+- Ukendt pris vises som Pris ikke angivet i stedet for DKK 0 på vinkort.
+- Tidligere funktioner til scanning, redigering, fælles smagsprofil, personlige ratings og lager er bevaret.
+
+INSTALLATION, TRIN FOR TRIN
+1. Pak ZIP-filen ud. Den indeholder v18-8.html, index-v18-8.html og denne vejledning.
+2. Upload KUN v18-8.html til GitHub wine-cellar for den første test. Behold v18-7.html og den nuværende index.html uændret.
+3. I Supabase Authentication > URL Configuration > Redirect URLs tilføj den præcise adresse, der ender /wine-cellar/v18-8.html.
+4. Åbn v18-8.html i Safari og test: forsiden, kategoriknapper, navigation, Moët-smagsprofil, redigering og synkronisering.
+5. Når test er gennemført: lav en kopi af den nuværende index.html i GitHub. Omdøb derefter index-v18-8.html til index.html og upload som erstatning til GitHub. Dette gør appen tilgængelig på den faste rodadresse.
+6. Tilføj også den faste rodadresse under Supabase Redirect URLs. Kontrollér login hos både Anders og Louis, før I skifter hjemmeskærmsikon.
+
+VIGTIGT
+- Denne fil er IKKE automatisk uploadet til GitHub, og index.html er IKKE ændret online.
+- JavaScript-syntaks og statisk HTML er kontrolleret; live test på begge iPhones mangler.
+- Eksisterende Supabase-data ændres ikke ved upload. Ændringer lavet inde i appen er dog virkelige.
+- Der kræves ingen nye SQL- eller Edge Function-opdateringer.
+- Automatisk markedspris og kildeverifikation er stadig udskudt.
+- Frie, tidligere gemte engelske noter kan stadig forekomme; standardbeskeder om drikkemodenhed oversættes ved visning.
