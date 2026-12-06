@@ -1,0 +1,15 @@
+Wine Cellar 18.7: én smagsbeskrivelse
+
+- Den gemte fælles smagsprofil vises ét sted, umiddelbart under flaskefotoet.
+- Lange beskrivelser er forkortet på skærmen med Læs mere / Vis mindre.
+- Søgning åbner et midlertidigt forslag, som kan lukkes.
+- Efter Gem fælles smagsprofil skjules søgeresultatet automatisk.
+- Eksisterende smagsprofiler og flasker bevares. Ingen SQL eller Edge Function-opdatering.
+
+Installation:
+1. Upload kun v18-7.html til GitHub wine-cellar. Behold v18-6.html.
+2. Tilføj den præcise GitHub Pages-adresse til v18-7.html under Supabase Authentication > URL Configuration > Redirect URLs.
+3. Åbn vinen med den gemte Moët & Chandon-profil, og kontrollér at beskrivelsen vises én gang.
+4. Tryk Søg efter vinens smagsbeskrivelse, Luk forslag. Prøv derefter at overføre og gemme, hvis du ønsker at erstatte profilen.
+
+Koden er syntakskontrolleret, men endnu ikke testet live på iPhone.
