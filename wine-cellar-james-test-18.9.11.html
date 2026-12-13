@@ -1,0 +1,78 @@
+<!doctype html><html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wine Cellar 18.9.11</title><style>body{font:16px system-ui;padding:20px;color:#392c35}#load-status{padding:20px}</style></head><body><p id="load-status">Indlæser Wine Cellar 18.9.11…</p><script>
+(async()=>{
+ const status=document.getElementById('load-status');
+ try{
+  // Use the latest functioning approvals build, preserving James and photo loading.
+  const r=await fetch('./wine-cellar-james-test-18.9.10%203.html',{cache:'no-store'});
+  if(!r.ok)throw Error('18.9.10 3 kunne ikke hentes (HTTP '+r.status+').');
+  let html=await r.text();
+  if(!html.includes('wine_research_approvals'))throw Error('Den hentede fil indeholder ikke godkendelsesfunktionen.');
+  // Attach a client reference inside the existing lexical scope when the first approval call is made.
+  // For immediate reads, capture the same client at initialization (both const and let are supported).
+  let captured=false;
+  html=html.replace(/\b(const|let)\s+client\s*=\s*([^;]+);/, (whole,kind,expression)=>{
+    captured=true;return `${kind} client = ${expression}; window.__wineCellarClient = client;`;
+  });
+  if(!captured)throw Error('Kunne ikke finde appens Supabase-klient. Originalversionen er uændret.');
+  html=html.replace(/18\.9\.10/g,'18.9.11');
+  const addon=`<style id="wc-1811-css">.wc-approval-panel{margin:14px 0;padding:14px;border:1px solid #dacdd6;border-radius:16px;background:#f8f3f6;overflow-wrap:anywhere}.wc-approval-panel h3{margin:0 0 10px;font-size:1.1rem}.wc-approval-panel p{margin:7px 0}.wc-approval-panel small{color:#62565d}.wc-approval-panel a{overflow-wrap:anywhere}</style><script>
+(function(){
+ let lastId=null,requestSeq=0,activePanel=null;
+ const client=()=>window.__wineCellarClient;
+ const txt=x=>String(x??'').trim();
+ function identifyWine(){
+  const all=[...document.querySelectorAll('button')];
+  const research=all.find(b=>/Søg efter vinens smagsbeskrivelse/i.test(b.textContent||''));
+  if(!research)return null;
+  const context=research.closest('article,section,.modal,.dialog')||research.parentElement?.parentElement?.parentElement;
+  // The underlying app retains the selected wine in the existing research request.
+  // Read the matching saved row by wine name only if it is present in the current detail view.
+  const title=(document.querySelector('h1,h2')?.textContent||'').trim();
+  return {research,context,title};
+ }
+ function findTarget(){
+  const all=[...document.querySelectorAll('*')];
+  const heading=all.find(e=>e.children.length===0&&/Smagsnuancer/i.test(e.textContent||''));
+  return heading?.closest('section')||heading?.parentElement||null;
+ }
+ function render(row){
+  const target=findTarget();if(!target)return false;
+  let panel=document.getElementById('wc-approval-panel');
+  if(!panel){panel=document.createElement('section');panel.id='wc-approval-panel';panel.className='wc-approval-panel';}
+  panel.replaceChildren();
+  const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;panel.append(el);return el;};
+  add('h3','Godkendte vinoplysninger');
+  const price=row.market_price_dkk==null?'Ikke angivet':new Intl.NumberFormat('da-DK',{style:'currency',currency:'DKK',maximumFractionDigits:0}).format(Number(row.market_price_dkk));
+  add('p','Vejledende markedspris: '+price);
+  add('p','Optimal drikkeperiode: '+(row.drinking_from&&row.drinking_to?row.drinking_from+'–'+row.drinking_to:'Ikke vurderet'));
+  add('small',row.drinking_status==='documented'?'Kildebaseret vurdering, kontrollér den konkrete kilde.':'Godkendt vurdering; kildegrundlaget er ikke nødvendigvis verificeret.');
+  if(txt(row.tasting_description)){add('h3','Godkendt smagsbeskrivelse');add('p',row.tasting_description);}
+  if(row.approved_at)add('small','Godkendt: '+new Date(row.approved_at).toLocaleDateString('da-DK'));
+  target.parentElement?.insertBefore(panel,target);
+  activePanel=panel;
+  return true;
+ }
+ async function refresh(){
+  const c=client(),detail=identifyWine();if(!c||!detail)return;
+  // Do not assume the current wine is the previously tested Meursault.
+  // Match a stored wine against the visible wine title and producer, otherwise show nothing.
+  const seq=++requestSeq;
+  const {data,error}=await c.from('wine_research_approvals').select('wine_id,producer,wine_name,vintage,market_price_dkk,drinking_from,drinking_to,drinking_status,tasting_description,approved_at').order('approved_at',{ascending:false}).limit(100);
+  if(error||seq!==requestSeq||!data)return;
+  const visible=(document.body.innerText||'').slice(0,1500).toLowerCase();
+  const matching=data.filter(row=>row.producer&&row.wine_name&&visible.includes(txt(row.producer).toLowerCase())&&visible.includes(txt(row.wine_name).toLowerCase()));
+  if(matching.length===1){lastId=matching[0].wine_id;render(matching[0]);}
+  else {document.getElementById('wc-approval-panel')?.remove();lastId=null;}
+ }
+ let timer=null;
+ const observer=new MutationObserver(()=>{if(timer)return;timer=setTimeout(()=>{timer=null;const detail=identifyWine();if(detail){if(!document.getElementById('wc-approval-panel'))refresh();}else{document.getElementById('wc-approval-panel')?.remove();lastId=null;}},900)});
+ observer.observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{if(e.target.closest('button')&&/Gem godkendte oplysninger/i.test(e.target.closest('button').textContent||''))setTimeout(refresh,1500)},true);
+ setTimeout(refresh,1800);
+})();
+<\/script>`;
+  html=html.replace('</head>',addon.replace('<\\/script>','<'+'/script>')+'</head>');
+  document.open();document.write(html);document.close();
+ }catch(e){status.textContent='Kunne ikke starte 18.9.11: '+e.message;}
+})();
+</script></body></html>
