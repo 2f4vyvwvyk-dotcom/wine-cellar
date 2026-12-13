@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wine Cellar 18.9.6 · V3 endpoint test</title><style>body{font:16px system-ui,sans-serif;max-width:600px;margin:3rem auto;padding:1rem;background:#f8f5ed;color:#26372d}</style></head><body>
+<p id="status" role="status">Åbner Wine Cellar 18.9.6…</p>
+<script>
+(async function(){
+ const status=document.getElementById('status');
+ try {
+  const response=await fetch('./wine-cellar-james-test-18.9.1.html',{cache:'no-store'});
+  if(!response.ok)throw Error('Kunne ikke hente 18.9.1 (HTTP '+response.status+').');
+  let html=await response.text();
+  const original=html;
+  // Exact deployed Supabase function slug uses uppercase initials.
+  html=html.replace(/(['"`])wine-research(?:-v[23])?\1/g,(_m,q)=>q+'Wine-Research-V3'+q)
+    .replace(/\/functions\/v1\/wine-research(?:-v[23])?(?=[?'"`/]|\b)/g,'/functions/v1/Wine-Research-V3');
+  if(html===original)throw Error('Research-kaldet blev ikke fundet. Ingen ændringer foretaget.');
+  // Wrap only the research request to display V3's new price and drinking-window fields.
+  html=html.replace(/client\.functions\.invoke\(\s*(['"`])Wine-Research-V3\1\s*,/g, 'window.wineResearchV36(');
+  html=html.replace(/18\.9\.1/g,'18.9.6');
+  html=html.replace('</head>','<style id="wine-research-mobile">a{overflow-wrap:anywhere;word-break:break-word}main,article,section,div{min-width:0}pre{max-width:100%;overflow-x:auto}</style></head>');
+  const feature = `<script>
+(function(){
+  const cleanUrl = value => { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : null; } catch { return null; } };
+  const money = amount => Number.isFinite(Number(amount)) ? new Intl.NumberFormat('da-DK',{style:'currency',currency:'DKK',maximumFractionDigits:0}).format(Number(amount)) : 'Ikke tilgængelig';
+  function render(research){
+    if(!research || typeof research !== 'object') return;
+    const heading = [...document.querySelectorAll('h1,h2,h3,h4,strong,div,p')].find(el => el.children.length === 0 && /Resultat fra internetsøgning/i.test(el.textContent || ''));
+    if(!heading) return false;
+    document.getElementById('wine-v3-details')?.remove();
+    const card = document.createElement('section'); card.id='wine-v3-details'; card.className='wine-v3-details';
+    const title=document.createElement('h3'); title.textContent='Markedspris og drikkevindue · V3';card.append(title);
+    const price=document.createElement('p');
+    price.textContent=research.market_price_dkk != null ? 'Vejledende markedspris: '+money(research.market_price_dkk) : 'Markedspris i DKK: ikke fastlagt';
+    card.append(price);
+    const note=document.createElement('p');note.textContent=research.price_warning || 'Priser er vejledende og kan være uden fragt og afgifter.';card.append(note);
+    const offers=Array.isArray(research.price_candidates)?research.price_candidates:[];
+    if(offers.length){
+      const h=document.createElement('h4');h.textContent='Fundne forhandlerpriser';card.append(h);
+      const ul=document.createElement('ul');
+      for(const offer of offers.slice(0,8)){
+        const li=document.createElement('li');
+        const label=[offer.retailer || 'Forhandler',Number(offer.amount).toLocaleString('da-DK')+' '+(offer.currency||''),offer.amount_dkk == null?'DKK-kurs mangler':money(offer.amount_dkk),offer.fx_date?'Kursdato: '+offer.fx_date:''].filter(Boolean).join(' · ');
+        const href=cleanUrl(offer.url);
+        if(href){const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;li.append(a);}else{li.textContent=label;}
+        ul.append(li);
+      }card.append(ul);
+    }
+    const windowP=document.createElement('p');
+    const isDocumented=research.drinking_window_type==='documented';
+    const estimate=research.drinking_estimate || {};
+    const from=isDocumented?(research.optimal_from??research.drinking_from):estimate.from;
+    const to=isDocumented?(research.optimal_to??research.drink_before):estimate.to;
+    windowP.textContent=(isDocumented?'Kildebaseret drikkevindue: ':'AI-estimat, ikke verificeret: ')+(from&&to?from+'–'+to:'Ikke vurderet');card.append(windowP);
+    const basis=document.createElement('p');basis.textContent=isDocumented?(research.drinking_basis||'Kontrollér kildegrundlaget for den konkrete årgang.'):(estimate.basis||'Ingen dokumenteret drikkeperiode.');card.append(basis);
+    const disclaimer=document.createElement('small');disclaimer.textContent='Researchforslag. Ingen pris eller drikkeperiode gemmes automatisk på vinen.';card.append(disclaimer);
+    heading.insertAdjacentElement('afterend',card);
+    return true;
+  }
+  window.wineResearchV36=async function(options){
+    const outcome=await client.functions.invoke('Wine-Research-V3',options);
+    if(!outcome.error && outcome.data){
+      const research=outcome.data.research || outcome.data;
+      for(const delay of [150,600,1500,3000])setTimeout(()=>render(research),delay);
+    }
+    return outcome;
+  };
+})();
+<\/script>`;
+  html=html.replace('</head>',`<style id="wine-v3-style">.wine-v3-details{box-sizing:border-box;max-width:100%;margin:14px 0;padding:16px;border:1px solid #dacbd5;border-radius:16px;background:#f8f3f6;color:#382638;overflow-wrap:anywhere}.wine-v3-details h3{margin:0 0 10px;font-size:1.1rem}.wine-v3-details h4{margin:12px 0 6px}.wine-v3-details p{margin:8px 0}.wine-v3-details ul{padding-left:20px}.wine-v3-details li{margin-bottom:10px}.wine-v3-details a{overflow-wrap:anywhere;word-break:break-word;color:#65394f}.wine-v3-details small{display:block;margin-top:12px}</style>${feature}</head>`);
+  document.open();document.write(html);document.close();
+ }catch(e){status.textContent='Testversionen kunne ikke starte: '+e.message+' Version 18.9.1 er ikke ændret.';}
+})();
+</script></body></html>
