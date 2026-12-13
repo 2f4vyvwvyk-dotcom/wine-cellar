@@ -1,0 +1,59 @@
+<!doctype html><html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wine Cellar 18.9.14</title></head><body><p id="status">Åbner Wine Cellar 18.9.14…</p><script>
+(async()=>{
+const status=document.getElementById('status');
+try{
+ const res=await fetch('./wine-cellar-james-test-18.9.10%203.html',{cache:'no-store'});
+ if(!res.ok)throw Error('Grundversionen 18.9.10 3 er ikke tilgængelig: HTTP '+res.status);
+ let outer=await res.text();
+ if(!outer.includes('wine_research_approvals'))throw Error('Grundversionen indeholder ikke godkendelsesfunktionen.');
+ const finalWrite='document.open();document.write(html);document.close();';
+ if(!outer.includes(finalWrite))throw Error('Grundversionens indlæser er ændret.');
+ const extraScript=`(function(){
+  const clean=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+  const all=()=>[...document.querySelectorAll('div,span,p,strong,small,h2,h3,h4')];
+  const exact=(text,root=document)=>[...root.querySelectorAll('div,span,p,strong,small,h2,h3,h4')].find(e=>e.children.length===0&&clean(e.textContent)===clean(text));
+  let inFlight=false, last=0, lastSignature='';
+  async function update(){
+    if(inFlight||Date.now()-last<1800)return;
+    const search=[...document.querySelectorAll('button')].find(b=>/Søg efter vinens smagsbeskrivelse/i.test(b.textContent||''));
+    if(!search)return;
+    let detail=search.parentElement;
+    for(let i=0;i<10&&detail&&!exact('På lager',detail);i++)detail=detail.parentElement;
+    if(!detail)return;
+    const label=exact('Registreret pris',detail)||exact('Vejledende markedspris',detail);
+    const windowLabel=exact('Optimal drikkeperiode',detail);
+    const stock=exact('På lager',detail),place=exact('Placering',detail);
+    if(!label||!windowLabel||!stock||!place)return;
+    function card(el){let n=el;for(let i=0;i<5&&n.parentElement;i++){if(n.textContent.length<180&&n.querySelectorAll('*').length>1)return n;n=n.parentElement;}return el.parentElement;}
+    const cards=[stock,place,label,windowLabel].map(card);
+    let grid=cards[0];while(grid&&!cards.every(c=>grid.contains(c)))grid=grid.parentElement;
+    const nuance=[...detail.querySelectorAll('*')].find(e=>e.children.length===0&&/smagsnuancer/i.test(e.textContent||''));
+    if(grid&&nuance){let target=nuance;while(target.parentElement&&target.parentElement!==grid.parentElement&&!target.parentElement.contains(grid))target=target.parentElement;
+      if(target.parentElement&&target!==grid&&!grid.contains(target))target.parentElement.insertBefore(grid,target);
+    }
+    const client=window.__wcApprovalClient;
+    if(!client)return;
+    inFlight=true;last=Date.now();
+    try{
+      const result=await client.from('wine_research_approvals').select('producer,wine_name,vintage,market_price_dkk,drinking_from,drinking_to').limit(100);
+      if(result.error||!result.data)return;
+      const context=clean(detail.textContent);
+      const rows=result.data.filter(r=>r.producer&&r.wine_name&&context.includes(clean(r.producer))&&context.includes(clean(r.wine_name))&&(!r.vintage||context.includes(String(r.vintage))));
+      if(rows.length!==1)return;
+      const row=rows[0];
+      function value(el,text){const parent=card(el);const leaves=[...parent.querySelectorAll('*')].filter(e=>e.children.length===0&&e!==el);const old=leaves.find(e=>/Ikke angivet|Ikke vurderet|\\d{4}–\\d{4}|\\d+\\s*kr/i.test(e.textContent||''));if(old)old.textContent=text;}
+      if(row.market_price_dkk!=null){value(label,new Intl.NumberFormat('da-DK',{style:'currency',currency:'DKK',maximumFractionDigits:0}).format(row.market_price_dkk));label.textContent='Vejledende markedspris';}
+      if(row.drinking_from&&row.drinking_to)value(windowLabel,row.drinking_from+'–'+row.drinking_to);
+    }finally{inFlight=false;}
+  }
+  let timer;new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(update,900)}).observe(document.body,{childList:true,subtree:true});
+  setTimeout(update,1500);
+})();`;
+ // Install the client capture and UI integration in the FINAL app, before its code runs.
+ const patch=`html=html.replace(/client\\.from\\(/g,'(window.__wcApprovalClient=client,client).from(');html=html.replace('</body>',${JSON.stringify('<script>'+extraScript+'</'+'script>')}+'</body>');`;
+ outer=outer.replace(finalWrite,patch+finalWrite);
+ outer=outer.replace(/18\.9\.10/g,'18.9.14');
+ document.open();document.write(outer);document.close();
+}catch(e){status.textContent='18.9.14 kunne ikke starte: '+e.message;}
+})();
+</script></body></html>
