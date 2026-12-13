@@ -1,0 +1,19 @@
+<!doctype html><html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wine Cellar 18.9.3 test</title></head><body><p id="status">Indlæser Wine Cellar…</p><script>
+(async()=>{
+ const status=document.getElementById('status');
+ try{
+  const response=await fetch('./wine-cellar-james-test-18.9.1.html',{cache:'no-store'});
+  if(!response.ok)throw Error('18.9.1 kunne ikke hentes: '+response.status);
+  let html=await response.text();
+  const before=html;
+  html=html.replace(/(['"`])wine-research\1/g,(_,q)=>q+'wine-research-v2'+q)
+    .replace(/\/functions\/v1\/wine-research(?=[?'"`/]|\b)/g,'/functions/v1/wine-research-v2');
+  if(html===before)throw Error('Research-kaldet blev ikke fundet; intet ændret.');
+  html=html.replace(/18\.9\.1/g,'18.9.3');
+  // Prevent long web citation URLs from overflowing on iPhone. This changes presentation only.
+  const css='<style id="research-mobile-fix">a{overflow-wrap:anywhere;word-break:break-word}main,article,section,div{min-width:0}pre{max-width:100%;overflow-x:auto}</style>';
+  html=html.replace('</head>',css+'</head>');
+  document.open();document.write(html);document.close();
+ }catch(e){status.textContent='Kunne ikke starte testversionen: '+e.message;}
+})();
+</script></body></html>
