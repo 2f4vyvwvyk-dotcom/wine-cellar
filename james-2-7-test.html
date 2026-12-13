@@ -1,0 +1,17 @@
+<!doctype html><html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>James 2.7 · Wine Research V4</title><style>body{font:16px system-ui;background:#281e29;color:white;padding:20px}#status{max-width:600px;margin:3rem auto;line-height:1.6}</style></head><body><p id="status" role="status">Åbner James 2.7…</p><script>
+(async()=>{
+ const status=document.getElementById('status');
+ try{
+  const response=await fetch('./james-2-6-test.html',{cache:'no-store'});
+  if(!response.ok)throw Error('James 2.6 kan ikke hentes (HTTP '+response.status+').');
+  let html=await response.text();
+  const original=html;
+  // Change only the research function slug, preserving James' voice, animation and UI.
+  html=html.replace(/(['"`])Wine-Research-V3\1/g,(_match,q)=>q+'Wine-Research-V4'+q)
+           .replace(/\/functions\/v1\/Wine-Research-V3(?=[?'"`/]|\b)/g,'/functions/v1/Wine-Research-V4');
+  if(html===original)throw Error('V3-researchkaldet findes ikke i James 2.6. Ingen ændringer foretaget.');
+  html=html.replace(/<title>[^<]*<\/title>/i,'<title>James 2.7 · Wine Research V4</title>');
+  document.open();document.write(html);document.close();
+ }catch(e){status.textContent='James 2.7 kunne ikke åbnes: '+e.message+' James 2.6 er ikke ændret.';}
+})();
+</script></body></html>
