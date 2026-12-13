@@ -1,0 +1,110 @@
+<!doctype html><html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wine Cellar 18.9.10</title></head><body><p id="status">Åbner Wine Cellar 18.9.10…</p><script>
+(async()=>{
+ const status=document.getElementById('status');
+ try{
+  const r=await fetch('./wine-cellar-james-test-18.9.1.html',{cache:'no-store'});
+  if(!r.ok)throw Error('18.9.1 kunne ikke hentes: HTTP '+r.status);
+  let html=await r.text();
+  // Inject the bound Supabase client from inside the original app's lexical scope.
+  // Original expression: client.functions.invoke('wine-research', options)
+  const re=/client\.functions\.invoke\(\s*(['"`])wine-research\1\s*,/g;
+  let n=0;
+  html=html.replace(re,()=>{n++;return "window.wineResearchV310(client, x, client.functions.invoke.bind(client.functions), 'Wine-Research-V3',"});
+  if(n!==1)throw Error('Forventede ét research-kald, fandt '+n+'. Ingen ændringer foretaget.');
+  html=html.replace(/18\.9\.1/g,'18.9.10');
+  const extra = `
+  <style>.wine-v310{margin:14px 0;padding:16px;border:1px solid #dacbd5;border-radius:16px;background:#f8f3f6;color:#382638;max-width:100%;overflow-wrap:anywhere}.wine-v310 h3{margin:0 0 10px}.wine-v310 li{margin:8px 0}.wine-v310 a{overflow-wrap:anywhere;word-break:break-word}a{overflow-wrap:anywhere}</style>
+  <script>
+  (function(){
+    function render(data,client,wine){
+      const research=data?.research||data;
+      if(!research||typeof research!=='object')return;
+      const heading=[...document.querySelectorAll('h1,h2,h3,h4,strong,p,div')].find(el=>el.children.length===0&&/Resultat fra internetsøgning/i.test(el.textContent||''));
+      if(!heading)return false;
+      document.getElementById('wine-v310')?.remove();
+      const section=document.createElement('section');section.id='wine-v310';section.className='wine-v310';
+      function add(tag,text,parent=section){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;}
+      const dkk=v=>new Intl.NumberFormat('da-DK',{style:'currency',currency:'DKK',maximumFractionDigits:0}).format(Number(v));
+      add('h3','Markedspris og drikkevindue · Research V3');
+      const offers=Array.isArray(research.price_candidates)?research.price_candidates:[];
+      // Prefer Danish retailers, regardless of which search round returned them.
+      // Never classify by currency alone: a foreign merchant may advertise in DKK.
+      const eligible=offers.filter(o=>Number.isFinite(Number(o.amount_dkk))&&o.amount_dkk!=null&&Number(o.amount_dkk)>0);
+      const danish=eligible.filter(o=>String(o.country||'').toUpperCase()==='DK'||/philipson/i.test(String(o.retailer||'')));
+      const selected=danish.length?danish:eligible;
+      const average=selected.length?selected.reduce((sum,o)=>sum+Number(o.amount_dkk),0)/selected.length:null;
+      add('p',average!==null?'Vejledende markedspris: '+dkk(average):'Markedspris i DKK: ikke fundet');
+      add('p',average!==null?(danish.length?'Beregnet som gennemsnittet af '+danish.length+' dansk(e) forhandlerpris(er).':'Ingen dansk pris fundet. Gennemsnit af '+eligible.length+' europæisk(e) forhandlerpris(er).'):'Ingen anvendelige priser fundet.');
+      add('p','Vejledende priser, ekskl. eventuel fragt og afgifter.');
+      if(offers.length){add('h4','Forhandlerpriser');const ul=document.createElement('ul');section.append(ul);
+        for(const offer of offers.slice(0,8)){
+          const text=[offer.retailer||'Forhandler',offer.amount+' '+(offer.currency||''),offer.amount_dkk==null?'DKK-kurs mangler':dkk(offer.amount_dkk),offer.fx_date?'Kursdato '+offer.fx_date:''].filter(Boolean).join(' · ');
+          const li=add('li','',ul);try{const url=new URL(offer.url);if(url.protocol!=='https:')throw Error('unsafe');const a=document.createElement('a');a.href=url.href;a.rel='noopener noreferrer';a.target='_blank';a.textContent=text;li.append(a);}catch{li.textContent=text;}
+        }
+      }
+      const documented=research.drinking_window_type==='documented';const estimate=research.drinking_estimate||{};
+      const from=documented?(research.optimal_from??research.drinking_from):estimate.from;
+      const to=documented?(research.optimal_to??research.drink_before):estimate.to;
+      add('p',(documented?'Kildebaseret drikkevindue: ':'AI-estimat (ikke verificeret): ')+(from&&to?from+'–'+to:'Ikke vurderet'));
+      add('p',documented?(research.drinking_basis||'Kontrollér kilden for den konkrete årgang.'):(estimate.basis||'Ingen dokumenteret periode.'));
+
+      const review=document.createElement('div');review.className='wine-v310-review';section.append(review);
+      add('h4','Godkend og gem oplysninger',review);
+      const form=document.createElement('form');review.append(form);
+      function check(label,checked){const row=document.createElement('label');row.style.display='block';row.style.margin='12px 0';const input=document.createElement('input');input.type='checkbox';input.checked=checked;row.append(input,document.createTextNode(' '+label));form.append(row);return input;}
+      const priceCheck=check('Godkend vejledende markedspris',average!==null);
+      const drinkCheck=check('Godkend drikkevindue',Boolean(from&&to));
+      const tasteCheck=check('Godkend researchbaseret smagsbeskrivelse',Boolean(research.tasting_description));
+      const text=document.createElement('textarea');text.value=research.tasting_description||'';text.rows=6;text.style.cssText='box-sizing:border-box;width:100%;font:inherit;border-radius:8px;padding:8px';text.setAttribute('aria-label','Redigér smagsbeskrivelse');form.append(text);
+      const submit=document.createElement('button');submit.type='submit';submit.textContent='Gem godkendte oplysninger';submit.style.cssText='padding:12px;border-radius:9px;margin:12px 0';form.append(submit);
+      const message=add('p','',review);message.setAttribute('role','status');
+      const id=wine?.id;
+      form.addEventListener('submit',async ev=>{
+        ev.preventDefault();
+        if(!id){message.textContent='Vinen mangler et ID. Intet er gemt.';return;}
+        if(!priceCheck.checked&&!drinkCheck.checked&&!tasteCheck.checked){message.textContent='Vælg mindst én oplysning.';return;}
+        if(tasteCheck.checked&&!text.value.trim()){message.textContent='Smagsbeskrivelsen er tom.';return;}
+        submit.disabled=true;message.textContent='Gemmer i den fælles vinkælder…';
+        try{
+          const table=client.from('wine_research_approvals');
+          const existing=await table.select('*').eq('wine_id',String(id)).maybeSingle();
+          if(existing.error)throw existing.error;
+          const prior=existing.data||{};
+          const record={
+            wine_id:String(id),producer:String(wine.producer||''),wine_name:String(wine.wine_name||''),vintage:wine.vintage||null,
+            market_price_dkk:priceCheck.checked&&average!==null?Math.round(average*100)/100:(prior.market_price_dkk??null),
+            price_source:priceCheck.checked?'Research V3: '+(danish.length?'danske':'europæiske')+' forhandlerpriser':(prior.price_source??null),
+            price_checked_at:priceCheck.checked?new Date().toISOString():(prior.price_checked_at??null),
+            drinking_from:drinkCheck.checked?Number(from):(prior.drinking_from??null),
+            drinking_to:drinkCheck.checked?Number(to):(prior.drinking_to??null),
+            drinking_status:drinkCheck.checked?(documented?'kildebaseret_ikke_uafhaengigt_verificeret':'ai_estimat'):(prior.drinking_status||'unverified'),
+            drinking_basis:drinkCheck.checked?(research.drinking_basis||estimate.basis||null):(prior.drinking_basis??null),
+            tasting_description:tasteCheck.checked?text.value.trim():(prior.tasting_description??null),
+            tasting_sources:tasteCheck.checked?(Array.isArray(research.sources)?research.sources.slice(0,20):[]):(prior.tasting_sources||[]),
+            approved_by:(await client.auth.getUser()).data.user?.id,
+            approved_at:new Date().toISOString()
+          };
+          const saved=await table.upsert(record,{onConflict:'wine_id'}).select('wine_id').single();
+          if(saved.error)throw saved.error;
+          message.textContent='Gemt i fælles researchregister. Smagsprofilens eksisterende felter er ikke overskrevet.';
+        }catch(e){message.textContent='Intet gemt: '+(e.message||String(e))+'. Kontrollér at SQL-tabellen er oprettet.';}
+        finally{submit.disabled=false;}
+      });
+      if(id)client.from('wine_research_approvals').select('market_price_dkk,drinking_from,drinking_to,tasting_description,approved_at').eq('wine_id',String(id)).maybeSingle().then(({data})=>{
+        if(data){const p=add('p','Tidligere godkendt: '+(data.market_price_dkk!=null?dkk(data.market_price_dkk):'ingen pris')+' · '+(data.drinking_from&&data.drinking_to?data.drinking_from+'–'+data.drinking_to:'intet drikkevindue')+' · '+new Date(data.approved_at).toLocaleDateString('da-DK'),review);p.style.fontSize='0.9em';}
+      });
+      add('small','Forslag til gennemgang. Oplysningerne gemmes ikke automatisk på vinen.');
+      heading.insertAdjacentElement('afterend',section);return true;
+    }
+    window.wineResearchV310=async function(client,wine,invoke,name,options){
+      const outcome=await invoke(name,options);
+      if(!outcome.error&&outcome.data){for(const delay of [150,600,1400,3000])setTimeout(()=>render(outcome.data,client,wine),delay);}
+      return outcome;
+    };
+  })();
+  <\/script>`;
+  html=html.replace('</head>',extra.replace('<\\/script>','<'+'/script>')+'</head>');
+  document.open();document.write(html);document.close();
+ }catch(e){status.textContent='Kunne ikke starte testversionen: '+e.message+' Den eksisterende app er ikke ændret.';}
+})();
+</script></body></html>
