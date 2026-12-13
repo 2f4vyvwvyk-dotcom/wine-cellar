@@ -1,0 +1,86 @@
+<!doctype html><html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wine Cellar 18.9.13</title></head><body><p id="wc-start">Indlæser Wine Cellar 18.9.13…</p><script>
+(async()=>{
+ const status=document.getElementById('wc-start');
+ try{
+  const response=await fetch('./wine-cellar-james-test-18.9.10%203.html',{cache:'no-store'});
+  if(!response.ok)throw Error('Kunne ikke hente den fungerende 18.9.10 (HTTP '+response.status+').');
+  let source=await response.text();
+  if(!source.includes('wine_research_approvals'))throw Error('Forkert grundversion: godkendelsesfunktionen mangler.');
+  const original=source;
+  // 18.9.10 is a loader. Add the client capture to the final app HTML, not the loader scope.
+  // Capture at the first Supabase table call; no dependency on variable declaration syntax.
+  const capture="html=html.replace(/client\\.from\\(/g,'(window.__wcClient=client,client).from(');";
+  const finalWrite='document.open();document.write(html);document.close();';
+  if(!source.includes(finalWrite))throw Error('Den eksisterende indlæser er ændret.');
+  source=source.replace(finalWrite,capture+' '+finalWrite);
+  if(source===original)throw Error('Kunne ikke indsætte sikker klientadgang.');
+  source=source.replace(/18\.9\.10/g,'18.9.13');
+  const feature=`<style>.wc-approved-note{font-size:.78em;color:#665965}.wc-info-value{font-weight:700}</style><script>
+(function(){
+ let lastDetail=null, busy=false, queued=false, currentKey='', lastFetched=0;
+ const labels=['På lager','Placering','Registreret pris','Optimal drikkeperiode'];
+ const normalize=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' ').trim();
+ const leaf=(text,root=document)=>[...root.querySelectorAll('div,span,p,small,strong')].find(el=>el.children.length===0&&normalize(el.textContent)===normalize(text));
+ function findDetail(){
+   const research=[...document.querySelectorAll('button')].find(b=>/Søg efter vinens smagsbeskrivelse/i.test(b.textContent||''));
+   if(!research)return null;
+   let node=research;
+   for(let i=0;i<8&&node;i++,node=node.parentElement){
+     if(node.querySelectorAll && labels.every(label=>leaf(label,node)))return node;
+   }
+   return null;
+ }
+ function findTiles(detail){
+   const cells=labels.map(label=>leaf(label,detail));if(cells.some(x=>!x))return null;
+   const cards=cells.map(el=>{let n=el;for(let i=0;i<4&&n.parentElement;i++,n=n.parentElement){if(n.textContent.length<220&&n.querySelectorAll('*').length>=2)return n;}return el.parentElement;});
+   let common=cards[0].parentElement;
+   while(common&&!cards.every(c=>common.contains(c)))common=common.parentElement;
+   if(!common||common===detail)return null;
+   return {container:common,cards};
+ }
+ function moveTiles(detail){
+   const block=findTiles(detail);if(!block)return;
+   const nuance=[...detail.querySelectorAll('h2,h3,h4,strong,div,p')].find(el=>el.children.length===0&&/smagsnuancer/i.test(el.textContent||''));
+   if(!nuance)return;
+   const target=nuance.closest('section')||nuance.parentElement;
+   if(target&&block.container!==target&&!block.container.contains(target)&&target.parentElement){target.parentElement.insertBefore(block.container,target);}
+ }
+ function updateTile(card,value,label){
+   if(!card)return;
+   const nodes=[...card.querySelectorAll('div,span,p,strong')].filter(el=>el.children.length===0&&normalize(el.textContent)!==normalize(label));
+   const valueNode=nodes.find(el=>/ikke angivet|ikke vurderet/i.test(el.textContent||''))||nodes[nodes.length-1];
+   if(valueNode)valueNode.textContent=value;
+ }
+ async function refresh(){
+   const detail=findDetail();if(!detail){lastDetail=null;currentKey='';return;}
+   moveTiles(detail);
+   const client=window.__wcClient;if(!client||busy)return;
+   const heading=detail.querySelector('h1,h2,h3')?.textContent||'';
+   const detailText=normalize(detail.textContent||'');
+   if(detail===lastDetail&&Date.now()-lastFetched<12000)return;
+   busy=true;lastDetail=detail;lastFetched=Date.now();
+   try{
+    const {data,error}=await client.from('wine_research_approvals').select('wine_id,producer,wine_name,vintage,market_price_dkk,drinking_from,drinking_to,drinking_status,tasting_description').limit(100);
+    if(error||!data||!detail.isConnected)return;
+    const matches=data.filter(row=>normalize(row.producer)&&normalize(row.wine_name)&&detailText.includes(normalize(row.producer))&&detailText.includes(normalize(row.wine_name))&&(!row.vintage||detailText.includes(String(row.vintage))));
+    if(matches.length!==1)return; // Never attach approval to an ambiguous wine.
+    const row=matches[0],tiles=findTiles(detail);if(!tiles)return;
+    if(row.market_price_dkk!=null)updateTile(tiles.cards[2],new Intl.NumberFormat('da-DK',{style:'currency',currency:'DKK',maximumFractionDigits:0}).format(Number(row.market_price_dkk)),labels[2]);
+    if(row.drinking_from&&row.drinking_to)updateTile(tiles.cards[3],row.drinking_from+'–'+row.drinking_to,labels[3]);
+    const priceLabel=leaf('Registreret pris',tiles.cards[2]);if(priceLabel)priceLabel.textContent='Vejledende markedspris';
+    // The existing tasting profile remains intact. Approved description is not duplicated.
+    currentKey=row.wine_id;
+   }finally{busy=false;}
+ }
+ let timer=null;
+ const observer=new MutationObserver(()=>{if(timer)return;timer=setTimeout(()=>{timer=null;refresh()},850)});
+ observer.observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/Gem godkendte oplysninger/i.test(b.textContent||'')){lastFetched=0;setTimeout(refresh,1600)}},true);
+ setTimeout(refresh,1800);
+})();
+<\/script>`;
+  source=source.replace(finalWrite,"html=html.replace('</head>',"+JSON.stringify(feature.replace('<\/script>','<'+'/script>'))+"+'</head>'); "+finalWrite);
+  document.open();document.write(source);document.close();
+ }catch(e){status.textContent='18.9.13 kunne ikke starte: '+e.message+' Den fungerende 18.9.10 er uændret.';}
+})();
+</script></body></html>
