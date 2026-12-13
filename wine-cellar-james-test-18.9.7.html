@@ -1,0 +1,57 @@
+<!doctype html><html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wine Cellar 18.9.7</title></head><body><p id="status">Åbner Wine Cellar 18.9.7…</p><script>
+(async()=>{
+ const status=document.getElementById('status');
+ try{
+  const r=await fetch('./wine-cellar-james-test-18.9.1.html',{cache:'no-store'});
+  if(!r.ok)throw Error('18.9.1 kunne ikke hentes: HTTP '+r.status);
+  let html=await r.text();
+  // Inject the bound Supabase client from inside the original app's lexical scope.
+  // Original expression: client.functions.invoke('wine-research', options)
+  const re=/client\.functions\.invoke\(\s*(['"`])wine-research\1\s*,/g;
+  let n=0;
+  html=html.replace(re,()=>{n++;return "window.wineResearchV397(client.functions.invoke.bind(client), 'Wine-Research-V3',"});
+  if(n!==1)throw Error('Forventede ét research-kald, fandt '+n+'. Ingen ændringer foretaget.');
+  html=html.replace(/18\.9\.1/g,'18.9.7');
+  const extra = `
+  <style>.wine-v397{margin:14px 0;padding:16px;border:1px solid #dacbd5;border-radius:16px;background:#f8f3f6;color:#382638;max-width:100%;overflow-wrap:anywhere}.wine-v397 h3{margin:0 0 10px}.wine-v397 li{margin:8px 0}.wine-v397 a{overflow-wrap:anywhere;word-break:break-word}a{overflow-wrap:anywhere}</style>
+  <script>
+  (function(){
+    function render(data){
+      const research=data?.research||data;
+      if(!research||typeof research!=='object')return;
+      const heading=[...document.querySelectorAll('h1,h2,h3,h4,strong,p,div')].find(el=>el.children.length===0&&/Resultat fra internetsøgning/i.test(el.textContent||''));
+      if(!heading)return false;
+      document.getElementById('wine-v397')?.remove();
+      const section=document.createElement('section');section.id='wine-v397';section.className='wine-v397';
+      function add(tag,text,parent=section){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;}
+      const dkk=v=>new Intl.NumberFormat('da-DK',{style:'currency',currency:'DKK',maximumFractionDigits:0}).format(Number(v));
+      add('h3','Markedspris og drikkevindue · Research V3');
+      add('p',research.market_price_dkk!=null?'Vejledende markedspris: '+dkk(research.market_price_dkk):'Markedspris i DKK: ikke fundet');
+      add('p',research.price_warning||'Priser er vejledende. Fragt og afgifter kan komme oveni.');
+      const offers=Array.isArray(research.price_candidates)?research.price_candidates:[];
+      if(offers.length){add('h4','Forhandlerpriser');const ul=document.createElement('ul');section.append(ul);
+        for(const offer of offers.slice(0,8)){
+          const text=[offer.retailer||'Forhandler',offer.amount+' '+(offer.currency||''),offer.amount_dkk==null?'DKK-kurs mangler':dkk(offer.amount_dkk),offer.fx_date?'Kursdato '+offer.fx_date:''].filter(Boolean).join(' · ');
+          const li=add('li','',ul);try{const url=new URL(offer.url);if(url.protocol!=='https:')throw Error('unsafe');const a=document.createElement('a');a.href=url.href;a.rel='noopener noreferrer';a.target='_blank';a.textContent=text;li.append(a);}catch{li.textContent=text;}
+        }
+      }
+      const documented=research.drinking_window_type==='documented';const estimate=research.drinking_estimate||{};
+      const from=documented?(research.optimal_from??research.drinking_from):estimate.from;
+      const to=documented?(research.optimal_to??research.drink_before):estimate.to;
+      add('p',(documented?'Kildebaseret drikkevindue: ':'AI-estimat (ikke verificeret): ')+(from&&to?from+'–'+to:'Ikke vurderet'));
+      add('p',documented?(research.drinking_basis||'Kontrollér kilden for den konkrete årgang.'):(estimate.basis||'Ingen dokumenteret periode.'));
+      add('small','Forslag til gennemgang. Oplysningerne gemmes ikke automatisk på vinen.');
+      heading.insertAdjacentElement('afterend',section);return true;
+    }
+    window.wineResearchV397=async function(invoke,name,options){
+      const outcome=await invoke(name,options);
+      if(!outcome.error&&outcome.data){for(const delay of [150,600,1400,3000])setTimeout(()=>render(outcome.data),delay);}
+      return outcome;
+    };
+  })();
+  <\/script>`;
+  html=html.replace('</head>',extra.replace('<\\/script>','<'+'/script>')+'</head>');
+  document.open();document.write(html);document.close();
+ }catch(e){status.textContent='Kunne ikke starte testversionen: '+e.message+' Den eksisterende app er ikke ændret.';}
+})();
+</script></body></html>
