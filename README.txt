@@ -17,3 +17,4 @@ IMPORTANT
 - Price lookup opens Wine-Searcher; market prices are not automatically imported or verified.
 - Drinking windows are broad estimates, not individual expert reviews.
 - Free public hosting can expose the application code, but not the collection data stored locally on your iPhone.
+James test
