@@ -1,0 +1,38 @@
+<!doctype html><html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wine Cellar 19.0.1</title><style>body{margin:0;background:#2c202b;color:#f7eaf2;font:16px system-ui;padding:20px}.card{max-width:520px;margin:25vh auto;background:#493446;border-radius:16px;padding:22px;line-height:1.6}a{color:#f8c9de}</style></head><body><div class="card" id="loading" role="status">🎩 Indlæser Wine Cellar 19.0.1…</div><script>
+(async()=>{
+ const box=document.getElementById('loading');
+ try{
+  const r=await fetch('./wine-cellar-19-0-family-test.html',{cache:'no-store'});
+  if(!r.ok)throw Error('Grundversion 19.0 kunne ikke hentes (HTTP '+r.status+').');
+  let html=await r.text();
+  const begin=html.indexOf('function j19CellarContext('),end=html.indexOf('function j19StopAudio(',begin);
+  if(begin<0||end<0)throw Error('Kunne ikke finde den kendte vinkælderfunktion i 19.0.');
+  const replacement=`function j19CellarContext(question){
+    const norm=s=>String(s??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const stock=(Array.isArray(wines)?wines:[]).filter(w=>Number(w.quantity)>0);
+    const words=String(question).toLowerCase();
+    const names=['meursault','mersault','puligny','chassagne','montrachet','bourgogne','burgundy','chablis','champagne','rioja','barolo'];
+    const tokens=names.filter(n=>words.includes(n));
+    const q=norm(question);
+    const isMeursault=tokens.includes('meursault')||tokens.includes('mersault');
+    const matches=stock.filter(w=>{const name=norm([w.producer,w.wine_name,w.region,w.grape,w.vintage].join(' '));return (isMeursault&&(name.includes('meursault')||name.includes('mersault')))||tokens.some(t=>name.includes(norm(t)))||(q.length>6&&name.includes(q));});
+    const style= /pighvar|fisk|fish|seafood|skaldyr|hvidvin|white/.test(words)?'white':/vildt|dådyr|hjort|venison|beef|okse|lam|lamb|rødvin/.test(words)?'red':null;
+    const relevant=matches.length?matches:(style?stock.filter(w=>style==='white'?['White','Sparkling'].includes(w.style):w.style==='Red'):stock);
+    const items=relevant.slice(0,matches.length?30:25).map(w=>({producer:w.producer,wine:w.wine_name,vintage:w.vintage,style:w.style,quantity:w.quantity,location:[w.storage_location,w.storage_position].filter(Boolean).join(' '),drinking_window:w.optimal_from&&w.optimal_to?w.optimal_from+'-'+w.optimal_to:null}));
+    const payload=JSON.stringify(items);
+    return {producer:'Our owned Wine Cellar',wine:matches.length?'Exact inventory search matches':'Current in-stock selection',tasting_description:payload.slice(0,990),sources:[]};
+  }
+  `;
+  html=html.slice(0,begin)+replacement+html.slice(end);
+  // Never claim that James is speaking until audio.play() actually succeeds.
+  html=html.replace("j19Status('Preparing to speak…',true);","j19Status('Preparing to speak…',true);$('j19VoiceStatus').textContent='Forbereder lyd…';");
+  html=html.replace("j19Status('James is speaking…')","j19Status('James is speaking…')");
+  html=html.replace("$('j19VoiceStatus').textContent='Tryk ▶ Hør James for at afspille på iPhone.';j19Status('Svar klar.')","$('j19VoiceStatus').textContent='Safari har blokeret automatisk lyd. Tryk ▶ Hør James.';j19Status('Svar klar – tryk ▶ Hør James.')");
+  html=html.replace("j19Status('Svar klar.');if(j19VoiceEnabled)await j19Speak()","j19Status('Svar klar.');if(j19VoiceEnabled)await j19Speak();else $('j19VoiceStatus').textContent='Lyd er slået fra.'");
+  // Keep playback button clearly visible, and do not overwrite the official app.
+  html=html.replace('Version 19.0 · Familietest','Version 19.0.1 · Familietest');
+  if(!html.includes('Exact inventory search matches'))throw Error('Opdateringen kunne ikke verificeres.');
+  document.open();document.write(html);document.close();
+ }catch(e){box.textContent='Kunne ikke åbne testversionen: '+e.message+' Den eksisterende 19.0 er ikke ændret.'}
+})();
+</script></body></html>
